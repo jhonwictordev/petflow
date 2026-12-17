@@ -4,16 +4,17 @@ import { updateAppointmentStatus, rescheduleAppointment } from "@/services/appoi
 
 export async function PATCH(
   req: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params;
     const session = await requireTenantSession();
     const body = await req.json();
 
     if (body.action === "RESCHEDULE") {
       const updated = await rescheduleAppointment(
         session.tenantId,
-        params.id,
+        id,
         body.date,
         body.startTime,
         body.endTime,
@@ -25,7 +26,7 @@ export async function PATCH(
     if (body.status) {
       const updated = await updateAppointmentStatus(
         session.tenantId,
-        params.id,
+        id,
         body.status,
         session.userId
       );
